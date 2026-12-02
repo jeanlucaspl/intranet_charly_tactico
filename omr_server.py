@@ -17,9 +17,12 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
 # Cuando se ejecuta como .exe empaquetado con PyInstaller, los archivos
-# estáticos están junto al ejecutable, no en un __file__ temporal.
+# estáticos pueden estar junto al ejecutable (PyInstaller <6) o en la
+# subcarpeta _internal/ (PyInstaller 6+).
 if getattr(sys, 'frozen', False):
-    BASE_DIR = os.path.dirname(sys.executable)
+    _exe_dir  = os.path.dirname(sys.executable)
+    _internal = os.path.join(_exe_dir, '_internal')
+    BASE_DIR  = _internal if os.path.isdir(_internal) else _exe_dir
 else:
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
